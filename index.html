@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CTF Guide — A Beginner's Guide to Capture The Flag</title>
+  <meta name="description"
+    content="A comprehensive beginner's guide to CTF (Capture The Flag) cybersecurity challenges. Learn reconnaissance, web enumeration, credential cracking, privilege escalation, and OSINT techniques.">
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon"
+    href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏴</text></svg>">
+</head>
+
+<body>
+  <div id="progress-bar"></div>
+
+  <nav class="navbar">
+    <a href="#" class="logo">~/ctf_guide<span class="cursor-blink"></span></a>
+    <ul class="nav-links">
+      <li><a href="#mindset">Mindset</a></li>
+      <li><a href="#recon">Recon</a></li>
+      <li><a href="#web">Web</a></li>
+      <li><a href="#creds">Creds</a></li>
+      <li><a href="#privesc">PrivEsc</a></li>
+      <li><a href="#osint">OSINT</a></li>
+      <li><a href="#rooms">Rooms</a></li>
+    </ul>
+  </nav>
+
+  <div class="page-wrapper">
+    <aside class="sidebar">
+      <div class="sidebar-title">// contents</div>
+      <ul class="toc-list" id="toc-list">
+        <li><a href="#intro">What Is a CTF?</a></li>
+        <li><a href="#mindset">Core Mindset</a></li>
+        <li><a href="#recon">Step 1: Nmap Recon</a></li>
+        <li><a href="#web">Step 2: Web Enum</a></li>
+        <li><a href="#creds">Step 3: Credentials</a></li>
+        <li><a href="#privesc">Step 4: Priv Esc</a></li>
+        <li><a href="#flags">Flag Patterns</a></li>
+        <li><a href="#osint">OSINT Challenges</a></li>
+        <li><a href="#rooms">Beginner Rooms</a></li>
+        <li><a href="#workflow">The Workflow</a></li>
+        <li><a href="#final">Final Thoughts</a></li>
+      </ul>
+    </aside>
+
+    <main class="main-content">
+      <!-- Hero -->
+      <header class="hero">
+        <div class="hero-badge"><span class="dot"></span> Beginner Guide</div>
+        <h1>A Beginner's Guide to <span>CTF</span></h1>
+        <p class="hero-subtitle">Capture The Flag competitions are genuinely one of the best ways to go from "I want to
+          learn hacking" to actually understanding how systems break. This is your starting playbook.</p>
+        <div class="hero-meta">
+          <span>📖 ~25 min read</span>
+          <span>🏴 Beginner Friendly</span>
+          <span>🔧 Hands-on</span>
+        </div>
+      </header>
+
+      <!-- Section: What Is a CTF -->
+      <section class="blog-section" id="intro">
+        <h2><span class="section-icon">🏴</span> What Even Is a CTF?</h2>
+        <span class="section-tag">// introduction</span>
+        <p>Capture The Flag competitions are cybersecurity challenges where you break into intentionally vulnerable
+          systems, solve puzzles, and find hidden strings of text called <strong>flags</strong> — usually formatted like
+          <code>FLAG{s0m3th1ng_h3r3}</code> or <code>THM{...}</code> on TryHackMe. Think of it as legal hacking with a
+          gold star at the end instead of handcuffs.</p>
+        <p>CTFs are genuinely one of the best ways to go from "I want to learn hacking" to actually understanding how
+          systems break. You learn by doing — not by watching a 10-hour YouTube playlist, taking notes on slide 3, and
+          then never opening the folder again. <em>(We've all been there. No judgment.)</em></p>
+      </section>
+
+      <!-- Section: Core Mindset -->
+      <section class="blog-section" id="mindset">
+        <h2><span class="section-icon">🧠</span> The Core Mindset</h2>
+        <span class="section-tag">// before you touch anything</span>
+
+        <div class="callout">
+          <div class="callout-title">⚡ Enumerate everything</div>
+          <p>Beginners rush to exploit something the moment they connect to a box. Professionals spend 80% of their time
+            just <em>looking</em>. What ports are open? What version is that service running? What's hiding in the page
+            source? Flags love sitting in corners you didn't bother checking.</p>
+        </div>
+        <div class="callout callout-cyan">
+          <div class="callout-title">🔍 Google is a skill, not cheating</div>
+          <p>Knowing <em>what</em> to search and <em>how</em> to read the results IS the skill. Nobody memorises every
+            CVE. We just Google faster than you.</p>
+        </div>
+        <div class="callout callout-yellow">
+          <div class="callout-title">📝 Take notes, please</div>
+          <p>You will find something interesting, spiral down a rabbit hole for 45 minutes, resurface, and have
+            absolutely no idea what you were doing. Keep a text file open. Future you will be grateful.</p>
+        </div>
+      </section>
+
+      <!-- Section: Nmap -->
+      <section class="blog-section" id="recon">
+        <h2><span class="section-icon">📡</span> Step 1: Reconnaissance with Nmap</h2>
+        <span class="section-tag">// scanning &amp; enumeration</span>
+        <p>Almost every machine-based CTF starts with Nmap. It scans your target and tells you what's open, what's
+          listening, and sometimes embarrassingly what version of software is running that hasn't been patched since
+          2014.</p>
+
+        <h3>Basic scan</h3>
+        <div class="code-block-wrapper">
+          <pre><code>nmap &lt;target-ip&gt;</code></pre>
+        </div>
+
+        <h3>The scan you'll actually use most</h3>
+        <div class="code-block-wrapper">
+          <pre><code>nmap -sC -sV -oN scan.txt &lt;target-ip&gt;</code></pre>
+        </div>
+        <ul>
+          <li><code>-sC</code> runs default scripts that poke services for extra info</li>
+          <li><code>-sV</code> detects service versions (very useful, very juicy)</li>
+          <li><code>-oN scan.txt</code> saves the output — because you <em>will</em> forget to scroll up</li>
+        </ul>
+
+        <h3>Thorough scan (all ports)</h3>
+        <div class="code-block-wrapper">
+          <pre><code>nmap -p- -sC -sV &lt;target-ip&gt;</code></pre>
+        </div>
+        <p>The <code>-p-</code> flag scans all 65,535 ports. The default scan only hits the top 1,000. CTF creators
+          <em>love</em> hiding services on weird ports like 8080, 4444, or 31337 specifically to catch people who didn't
+          bother scanning properly. Don't be that person.</p>
+
+        <div class="callout callout-cyan">
+          <div class="callout-title">🔎 What to look for</div>
+          <p><strong>Port 22 (SSH)</strong> — try default creds, hunt for keys. <strong>Port 80/443</strong> — open a
+            browser. <strong>Port 21 (FTP)</strong> — check anonymous login. <strong>Port 445 (SMB)</strong> — look for
+            open shares. <strong>Anything weird</strong> — Google it. That's the job.</p>
+        </div>
+      </section>
+
+      <!-- Section: Web Enum -->
+      <section class="blog-section" id="web">
+        <h2><span class="section-icon">🌐</span> Step 2: Web Enumeration</h2>
+        <span class="section-tag">// web recon &amp; directory busting</span>
+        <p>Found a website? Great. Your next tools are your browser and a directory scanner, and your first move costs
+          you nothing.</p>
+
+        <p><strong>Look at the page source.</strong> Right-click, View Page Source, Ctrl+F for "flag". CTF makers have a
+          time-honoured tradition of leaving flags or hints in HTML comments like some kind of digital Easter egg hunt.
+          Check for things like <code>&lt;!-- TODO: remove this before going live --&gt;</code>. Spoiler: they did not
+          remove it before going live.</p>
+
+        <p><strong>Check /robots.txt</strong> — this file tells search engines what not to crawl. It accidentally
+          reveals hidden paths like <code>/admin</code> or <code>/secret</code> with suspicious regularity.</p>
+
+        <h3>Directory busting with Gobuster</h3>
+        <div class="code-block-wrapper">
+          <pre><code>gobuster dir -u http://&lt;target-ip&gt; -w /usr/share/wordlists/dirb/common.txt</code></pre>
+        </div>
+        <p>This brute-forces URL paths to find hidden pages. A good wordlist matters — <code>common.txt</code> is fine
+          to start, but <code>directory-list-2.3-medium.txt</code> from SecLists will find things
+          <code>common.txt</code> would miss.</p>
+
+        <div class="callout callout-yellow">
+          <div class="callout-title">⚠️ Other web things to always check</div>
+          <p><strong>Cookies</strong> — look for base64-encoded values or JWTs. <strong>Login forms</strong> — try
+            admin:admin, admin:password, guest:guest. <strong>URL parameters</strong> — if you see
+            <code>?page=about</code>, try <code>?page=../../../../etc/passwd</code>. <strong>File uploads</strong> — can
+            you upload a .php shell instead of a cat photo?</p>
+        </div>
+      </section>
+
+      <!-- Section: Credentials -->
+      <section class="blog-section" id="creds">
+        <h2><span class="section-icon">🔑</span> Step 3: Finding and Cracking Credentials</h2>
+        <span class="section-tag">// hash cracking &amp; brute forcing</span>
+        <p>You'll regularly stumble across password hashes sitting in files, databases, or <code>/etc/shadow</code> like
+          someone left their diary out. Your job is to crack them open.</p>
+        <p><strong>Identify the hash type first.</strong> Use <code>hash-identifier</code> or just paste it into <a
+            href="https://hashes.com" target="_blank" rel="noopener">hashes.com</a> — it identifies the type and
+          sometimes cracks it on the spot.</p>
+
+        <h3>Crack with Hashcat</h3>
+        <div class="code-block-wrapper">
+          <pre><code>hashcat -m 0 hash.txt /usr/share/wordlists/rockyou.txt</code></pre>
+        </div>
+        <p><code>-m 0</code> is MD5. Swap the mode number for other types (<code>-m 1000</code> for NTLM,
+          <code>-m 1800</code> for sha512crypt). The <code>rockyou.txt</code> wordlist cracks a genuinely embarrassing
+          number of CTF hashes. People really do use <code>password123</code>.</p>
+
+        <h3>Crack with John</h3>
+        <div class="code-block-wrapper">
+          <pre><code>john hash.txt --wordlist=/usr/share/wordlists/rockyou.txt</code></pre>
+        </div>
+        <p>John is easier to use but slower. Particularly handy for SSH key passphrases using <code>ssh2john</code>.</p>
+      </section>
+
+      <!-- Section: Priv Esc -->
+      <section class="blog-section" id="privesc">
+        <h2><span class="section-icon">⬆️</span> Step 4: Privilege Escalation</h2>
+        <span class="section-tag">// from user to root</span>
+        <p>You've got a foothold — a low-privilege shell, probably as some user called <code>www-data</code> who has the
+          permissions of a tired intern. Now you need root. This is where most beginners stare at the screen and
+          question their life choices.</p>
+
+        <h3>Run LinPEAS immediately</h3>
+        <div class="code-block-wrapper">
+          <pre><code>curl -L https://github.com/peass-ng/PEASS-ng/releases/latest/download/linpeas.sh | sh</code></pre>
+        </div>
+        <p>This script enumerates the machine and highlights privilege escalation paths in colour. Red and yellow
+          highlights are your best friends.</p>
+
+        <div class="callout callout-red">
+          <div class="callout-title">🔥 Things to check manually</div>
+          <p><strong><code>sudo -l</code></strong> — what can your user run as root? Check <a
+              href="https://gtfobins.github.io" target="_blank" rel="noopener">GTFOBins</a>. <strong>SUID
+              binaries</strong> — <code>find / -perm -4000 2>/dev/null</code>. <strong>Cron jobs</strong> — check
+            <code>/etc/crontab</code>. <strong>Writable /etc/passwd</strong> — rare but beautiful.</p>
+        </div>
+      </section>
+
+      <!-- Section: Flag Patterns -->
+      <section class="blog-section" id="flags">
+        <h2><span class="section-icon">🚩</span> Common Flag Patterns</h2>
+        <span class="section-tag">// where they actually hide</span>
+        <p>Flags aren't always sitting on the desktop with a bow on top. Here's where they tend to lurk:</p>
+        <ul>
+          <li><strong>/root/root.txt</strong> — the TryHackMe classic</li>
+          <li><strong>/home/&lt;user&gt;/user.txt</strong> — user flag location</li>
+          <li><strong>Hidden files</strong> — <code>ls -la</code> shows dotfiles. Check <code>.bash_history</code>,
+            <code>.ssh/</code>, <code>.config/</code></li>
+          <li><strong>Inside images (steganography)</strong> — use <code>steghide extract -sf image.jpg</code> or
+            <code>strings image.jpg</code></li>
+          <li><strong>Encoded strings</strong> — Base64, ROT13, Caesar cipher. Paste into <a
+              href="https://gchq.github.io/CyberChef/" target="_blank" rel="noopener">CyberChef</a></li>
+          <li><strong>Source code &amp; config files</strong> — hardcoded database credentials and API keys appear
+            <em>constantly</em></li>
+          <li><strong>Git repositories</strong> — <code>git log</code> and <code>git show</code> — the commit history is
+            permanent</li>
+        </ul>
+      </section>
+
+      <!-- Section: OSINT -->
+      <section class="blog-section" id="osint">
+        <h2><span class="section-icon">🕵️</span> OSINT Challenges</h2>
+        <span class="section-tag">// a completely different vibe</span>
+        <p>OSINT (Open Source Intelligence) CTFs don't involve touching a machine at all. You're handed an image, a
+          username, or a single clue, and asked to dig up real-world information from public sources. It's less "hack
+          the planet" and more "I am a digital detective."</p>
+
+        <h3>Core OSINT techniques</h3>
+        <ul>
+          <li><strong>Reverse image search</strong> — Google Images, TinEye, or <a href="https://yandex.com/images/"
+              target="_blank" rel="noopener">Yandex Images</a> (suspiciously good at identifying locations)</li>
+          <li><strong>Username lookup</strong> — <a href="https://github.com/sherlock-project/sherlock" target="_blank"
+              rel="noopener">Sherlock</a> searches hundreds of platforms — <code>python3 sherlock username</code></li>
+          <li><strong>Geolocation from photos</strong> — look for landmarks, street signs, sun angle, vegetation,
+            license plates. GeoGuessr helps</li>
+          <li><strong>Domain/IP research</strong> — <code>whois</code>, <a href="https://www.shodan.io" target="_blank"
+              rel="noopener">Shodan</a>, <a href="https://www.virustotal.com" target="_blank"
+              rel="noopener">VirusTotal</a></li>
+          <li><strong>Metadata in files</strong> — <code>exiftool image.jpg</code> — GPS coordinates get embedded in
+            photos constantly</li>
+          <li><strong>Wayback Machine</strong> — <a href="https://web.archive.org" target="_blank"
+              rel="noopener">web.archive.org</a> — the internet never truly forgets</li>
+        </ul>
+        <p>OSINT rooms reward patience and lateral thinking more than technical skill, making them a great entry point
+          if the command line still feels a bit intimidating.</p>
+      </section>
+
+      <!-- Section: Beginner Rooms -->
+      <section class="blog-section" id="rooms">
+        <h2><span class="section-icon">🎯</span> Beginner Rooms (TryHackMe)</h2>
+        <span class="section-tag">// start here, in this order</span>
+
+
+        <h3>First real challenges</h3>
+        <div class="room-grid">
+          <a class="room-card" href="https://tryhackme.com/room/rrootme" target="_blank" rel="noopener">
+            <div class="room-name">RootMe <span class="arrow">→</span></div>
+            <div class="room-desc">File upload vulnerability, basic priv esc. The perfect first box.</div>
+            <div class="room-tags"><span class="room-tag">file upload</span><span class="room-tag">priv esc</span></div>
+          </a>
+          <a class="room-card" href="https://tryhackme.com/room/easyctf" target="_blank" rel="noopener">
+            <div class="room-name">Simple CTF <span class="arrow">→</span></div>
+            <div class="room-desc">Nmap, web enum, CMS exploit, priv esc. Covers the whole chain.</div>
+            <div class="room-tags"><span class="room-tag">nmap</span><span class="room-tag">web</span><span
+                class="room-tag">cms</span></div>
+          </a>
+          <a class="room-card" href="https://tryhackme.com/room/cowboyhacker" target="_blank" rel="noopener">
+            <div class="room-name">Bounty Hacker <span class="arrow">→</span></div>
+            <div class="room-desc">FTP enum, brute-forcing SSH, sudo exploitation. Cowboy themed. 10/10.</div>
+            <div class="room-tags"><span class="room-tag">ftp</span><span class="room-tag">ssh</span><span
+                class="room-tag">sudo</span></div>
+          </a>
+          <a class="room-card" href="https://tryhackme.com/room/kenobi" target="_blank" rel="noopener">
+            <div class="room-name">Kenobi <span class="arrow">→</span></div>
+            <div class="room-desc">Samba shares, path manipulation, SUID exploitation. Great room.</div>
+            <div class="room-tags"><span class="room-tag">smb</span><span class="room-tag">suid</span></div>
+          </a>
+        </div>
+
+        <h3>OSINT rooms</h3>
+        <div class="room-grid">
+          <a class="room-card" href="https://tryhackme.com/room/ohsint" target="_blank" rel="noopener">
+            <div class="room-name">OhSINT <span class="arrow">→</span></div>
+            <div class="room-desc">One image, several questions. Teaches the entire OSINT mindset.</div>
+            <div class="room-tags"><span class="room-tag">osint</span><span class="room-tag">classic</span></div>
+          </a>
+          <a class="room-card" href="https://tryhackme.com/room/sakura" target="_blank" rel="noopener">
+            <div class="room-name">Sakura Room <span class="arrow">→</span></div>
+            <div class="room-desc">Username tracking, crypto tracing, geolocation. Very satisfying.</div>
+            <div class="room-tags"><span class="room-tag">osint</span><span class="room-tag">geolocation</span></div>
+          </a>
+          <a class="room-card" href="https://tryhackme.com/room/googledorking" target="_blank" rel="noopener">
+            <div class="room-name">Google Dorking <span class="arrow">→</span></div>
+            <div class="room-desc">Turns out Google is a hacking tool. Who knew.</div>
+            <div class="room-tags"><span class="room-tag">dorking</span><span class="room-tag">recon</span></div>
+          </a>
+        </div>
+
+        <h3>When you're feeling confident</h3>
+        <div class="room-grid">
+          <a class="room-card" href="https://tryhackme.com/room/mrrobot" target="_blank" rel="noopener">
+            <div class="room-name">Mr Robot CTF <span class="arrow">→</span></div>
+            <div class="room-desc">Three flags, medium difficulty, themed around the show. One of the best rooms on the
+              platform.</div>
+            <div class="room-tags"><span class="room-tag">medium</span><span class="room-tag">web</span><span
+                class="room-tag">priv esc</span></div>
+          </a>
+          <a class="room-card" href="https://tryhackme.com/room/picklerick" target="_blank" rel="noopener">
+            <div class="room-name">Pickle Rick <span class="arrow">→</span></div>
+            <div class="room-desc">Lighthearted, teaches web enum and command injection. Wubba lubba dub dub.</div>
+            <div class="room-tags"><span class="room-tag">web</span><span class="room-tag">cmd injection</span></div>
+          </a>
+          <a class="room-card" href="https://tryhackme.com/room/blue" target="_blank" rel="noopener">
+            <div class="room-name">Blue <span class="arrow">→</span></div>
+            <div class="room-desc">EternalBlue / MS17-010. Classic Windows exploitation with Metasploit. A rite of
+              passage.</div>
+            <div class="room-tags"><span class="room-tag">windows</span><span class="room-tag">metasploit</span><span
+                class="room-tag">eternalblue</span></div>
+          </a>
+        </div>
+      </section>
+
+      <!-- Section: Workflow -->
+      <section class="blog-section" id="workflow">
+        <h2><span class="section-icon">🔄</span> The Workflow</h2>
+        <span class="section-tag">// run this every single time</span>
+        <p>When you first connect to a TryHackMe machine, do this until it becomes muscle memory:</p>
+        <ol class="workflow-list">
+          <li><code>nmap -sC -sV -oN scan.txt &lt;ip&gt;</code> — figure out what you're working with</li>
+          <li>If web is open, browse manually first, then run Gobuster</li>
+          <li>Research any service versions — search <code>&lt;service&gt; &lt;version&gt; exploit</code></li>
+          <li>Get a foothold through whatever vulnerability you find</li>
+          <li><code>sudo -l</code> and <code>find / -perm -4000 2>/dev/null</code> the moment you land</li>
+          <li>GTFOBins anything suspicious</li>
+          <li>Grab your flags from <code>/home/*/user.txt</code> and <code>/root/root.txt</code></li>
+        </ol>
+        <p>Simple. Repeatable. Works embarrassingly often.</p>
+      </section>
+
+      <!-- Section: Final Thoughts -->
+      <section class="blog-section" id="final">
+        <h2><span class="section-icon">💬</span> Final Thoughts</h2>
+        <span class="section-tag">// words of encouragement</span>
+        <p>CTFs will make you feel dumb. Genuinely, properly stumped in ways that make you question if you even know how
+          computers work. That's completely normal and honestly the whole point — because the moment something clicks
+          after two hours of being stuck, you've learned it in a way that actually sticks.</p>
+        <p>The TryHackMe community is helpful, write-ups exist for every room if you've been stuck for too long and just
+          need a nudge, and the learning curve flattens out faster than you'd expect once you get the fundamentals down.
+        </p>
+        <p>Keep a notes folder. Write down every technique that works. Six months from now you'll look back at your
+          first solve and barely recognise your own thought process — and that's a genuinely good feeling.</p>
+
+        <div class="callout">
+          <div class="callout-title">🏴 Happy hacking. Go find some flags.</div>
+          <p>Try typing <code>help</code> in the terminal below ↘</p>
+        </div>
+      </section>
+
+      <!-- Footer -->
+      <footer class="footer">
+        <p>// built for hackers, by hackers</p>
+        <div class="footer-socials">
+          <a href="https://github.com/dan-delion-source" target="_blank" rel="noopener" class="footer-link">⟡ GitHub</a>
+          <span class="footer-divider">/</span>
+          <a href="https://dan-portfolio-three.vercel.app/" target="_blank" rel="noopener" class="footer-link">⟡
+            Portfolio</a>
+        </div>
+        <p class="footer-warning">All techniques described here are for use on intentionally vulnerable systems and
+          authorised CTF platforms only. Please don't be silly.</p>
+      </footer>
+    </main>
+  </div>
+
+  <!-- Terminal Toggle Button -->
+  <button class="terminal-toggle" id="terminal-toggle" title="Open Terminal">⌘</button>
+
+  <!-- Terminal Widget -->
+  <div class="terminal-widget" id="terminal-widget">
+    <div class="terminal-header">
+      <div class="terminal-dots"><span></span><span></span><span></span></div>
+      <div class="terminal-title">ctf@guide:~</div>
+    </div>
+    <div class="terminal-body" id="terminal-body"></div>
+    <div class="terminal-input-row">
+      <span class="prompt">$</span>
+      <input type="text" id="terminal-input" autocomplete="off" spellcheck="false"
+        placeholder="type 'help' to start...">
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+
+</html>
